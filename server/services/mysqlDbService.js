@@ -5,6 +5,7 @@ import mysql from 'mysql2/promise';
 import bcrypt from 'bcryptjs';
 import { seedQuestions } from '../data/seedQuestions.js';
 import { codingProblems } from '../data/codingProblems.js';
+import { PostgresDbService } from './postgresDbService.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -325,6 +326,7 @@ class MySqlDbService {
   constructor() {
     this.pool = null;
     this.initPromise = null;
+    this.engineName = 'MySQL';
   }
 
   getConfig() {
@@ -1110,4 +1112,28 @@ class MySqlDbService {
   }
 }
 
-export const db = new MySqlDbService();
+const mysqlDb = new MySqlDbService();
+const postgresDb = new PostgresDbService();
+
+function getActiveDb() {
+  const pgConn =
+    process.env.POSTGRES_URL ||
+    process.env.DATABASE_URL_UNPOOLED ||
+    process.env.DATABASE_URL ||
+    '';
+  if (pgConn && /^postgres(ql)?:\/\//i.test(pgConn.trim())) {
+    return postgresDb;
+  }
+  return mysqlDb;
+}
+
+export const db = new Proxy(
+  {},
+  {
+    get(_target, prop) {
+      const targetDb = getActiveDb();
+      const val = targetDb[prop];
+      return typeof val === 'function' ? val.bind(targetDb) : val;
+    }
+  }
+);

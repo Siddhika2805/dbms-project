@@ -6,3 +6,6 @@ build/
 server/.env
 *.log
 .DS_Store
+
+.vercel
+.env*

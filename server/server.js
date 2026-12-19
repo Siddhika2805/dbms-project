@@ -46,7 +46,7 @@ app.get('/api/health', async (req, res) => {
 
   res.status(dbConnected ? 200 : 503).json({
     status: dbConnected ? 'healthy' : 'degraded',
-    database: 'MySQL',
+    database: db.engineName || 'MySQL',
     dbConnected,
     ...(dbError ? { dbError } : {}),
     timestamp: new Date().toISOString(),
