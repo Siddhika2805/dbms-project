@@ -33,14 +33,38 @@ app.use(cors({
 app.use(express.json({ limit: '15mb' }));
 app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 
-// Health Check
-app.get('/api/health', (req, res) => {
-  res.json({
-    status: 'healthy',
+// Health Check (never crashes if DB env vars are missing on cloud)
+app.get('/api/health', async (req, res) => {
+  let dbConnected = false;
+  let dbError = null;
+  try {
+    await db.init();
+    dbConnected = true;
+  } catch (err) {
+    dbError = err.message;
+  }
+
+  res.status(dbConnected ? 200 : 503).json({
+    status: dbConnected ? 'healthy' : 'degraded',
     database: 'MySQL',
+    dbConnected,
+    ...(dbError ? { dbError } : {}),
     timestamp: new Date().toISOString(),
     aiMode: process.env.GEMINI_API_KEY ? 'Live Gemini Pro/Flash AI' : 'Smart AI Fallback Engine (Demo Mode Ready)'
   });
+});
+
+// Ensure MySQL schema & seed are initialized before handling API routes
+app.use('/api', async (req, res, next) => {
+  try {
+    await db.init();
+    next();
+  } catch (error) {
+    res.status(503).json({
+      success: false,
+      message: `Database unavailable: ${error.message}`
+    });
+  }
 });
 
 // Mount Routes
@@ -69,4 +93,8 @@ async function startServer() {
   }
 }
 
-startServer();
+if (!process.env.VERCEL) {
+  startServer();
+}
+
+export default app;

@@ -31,6 +31,8 @@ jobs:
 
       - name: Build React app
         working-directory: client
+        env:
+          VITE_BASE_PATH: /AI-Interview-Coach/
         run: npm run build
 
       - name: Setup Pages

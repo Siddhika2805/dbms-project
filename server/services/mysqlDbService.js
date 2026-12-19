@@ -11,6 +11,142 @@ const __dirname = path.dirname(__filename);
 
 const DEMO_USER_ID = 'usr_alex_sharma_01';
 
+const FALLBACK_SCHEMA_SQL = `
+CREATE TABLE IF NOT EXISTS users (
+  id VARCHAR(64) PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(191) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL,
+  target_role VARCHAR(120) NOT NULL DEFAULT 'Software Engineer',
+  experience_level VARCHAR(64) NOT NULL DEFAULT '1-3 years',
+  skills JSON NOT NULL,
+  interview_goals JSON NOT NULL,
+  readiness_score INT NOT NULL DEFAULT 65,
+  readiness_breakdown JSON NOT NULL,
+  xp INT NOT NULL DEFAULT 100,
+  streak_days INT NOT NULL DEFAULT 1,
+  last_active_date DATETIME NULL,
+  badges JSON NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NULL ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS interviews (
+  id VARCHAR(64) PRIMARY KEY,
+  user_id VARCHAR(64) NOT NULL,
+  role VARCHAR(120) NOT NULL,
+  interview_type VARCHAR(64) NOT NULL,
+  difficulty VARCHAR(64) NOT NULL,
+  personality VARCHAR(64) NOT NULL,
+  mode VARCHAR(32) NOT NULL DEFAULT 'Text',
+  duration_minutes INT NOT NULL DEFAULT 20,
+  total_questions INT NOT NULL DEFAULT 5,
+  status VARCHAR(32) NOT NULL DEFAULT 'in_progress',
+  current_difficulty_score INT NOT NULL DEFAULT 2,
+  questions JSON NOT NULL,
+  overall_evaluation JSON NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  completed_at DATETIME NULL,
+  INDEX idx_interviews_user_created (user_id, created_at),
+  CONSTRAINT fk_interviews_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS job_descriptions (
+  id VARCHAR(64) PRIMARY KEY,
+  user_id VARCHAR(64) NOT NULL,
+  company VARCHAR(150) NOT NULL DEFAULT 'Target Company',
+  role VARCHAR(150) NOT NULL DEFAULT 'Software Engineer',
+  raw_text MEDIUMTEXT NOT NULL,
+  required_skills JSON NOT NULL,
+  preferred_skills JSON NOT NULL,
+  match_score INT NOT NULL DEFAULT 0,
+  matched_skills JSON NOT NULL,
+  missing_skills JSON NOT NULL,
+  gap_analysis JSON NULL,
+  recommendations JSON NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_job_user_created (user_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS preparation_plans (
+  id VARCHAR(64) PRIMARY KEY,
+  user_id VARCHAR(64) NOT NULL UNIQUE,
+  title VARCHAR(255) NOT NULL,
+  detected_weaknesses JSON NOT NULL,
+  days JSON NOT NULL,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_plans_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS questions (
+  id VARCHAR(64) PRIMARY KEY,
+  role VARCHAR(120) NOT NULL,
+  topic VARCHAR(120) NOT NULL,
+  subtopic VARCHAR(120) NULL,
+  category VARCHAR(64) NOT NULL,
+  difficulty VARCHAR(32) NOT NULL,
+  difficulty_level INT NOT NULL DEFAULT 2,
+  question TEXT NOT NULL,
+  expected_concepts JSON NOT NULL,
+  sample_answer MEDIUMTEXT NULL,
+  follow_ups JSON NOT NULL,
+  INDEX idx_questions_category_diff (category, difficulty)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS question_bookmarks (
+  user_id VARCHAR(64) NOT NULL,
+  question_id VARCHAR(64) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_id, question_id),
+  CONSTRAINT fk_bookmarks_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_bookmarks_question FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS coding_problems (
+  id VARCHAR(64) PRIMARY KEY,
+  title VARCHAR(200) NOT NULL,
+  difficulty VARCHAR(32) NOT NULL,
+  category VARCHAR(120) NOT NULL,
+  acceptance_rate VARCHAR(32) NULL,
+  function_name VARCHAR(120) NULL,
+  description MEDIUMTEXT NOT NULL,
+  examples JSON NOT NULL,
+  starter_code JSON NOT NULL,
+  test_cases MEDIUMTEXT NOT NULL,
+  optimal_complexity JSON NOT NULL,
+  hints JSON NULL,
+  sort_order INT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS coding_submissions (
+  id VARCHAR(64) PRIMARY KEY,
+  user_id VARCHAR(64) NOT NULL,
+  problem_id VARCHAR(64) NOT NULL,
+  problem_title VARCHAR(200) NOT NULL,
+  language VARCHAR(32) NOT NULL,
+  code MEDIUMTEXT NOT NULL,
+  status VARCHAR(32) NOT NULL,
+  test_results JSON NOT NULL,
+  evaluation JSON NOT NULL,
+  submitted_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_submissions_user (user_id, submitted_at),
+  CONSTRAINT fk_submissions_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS resumes (
+  id VARCHAR(64) PRIMARY KEY,
+  user_id VARCHAR(64) NOT NULL,
+  file_name VARCHAR(255) NOT NULL,
+  raw_text MEDIUMTEXT NOT NULL,
+  parsed_data JSON NOT NULL,
+  summary MEDIUMTEXT NULL,
+  generated_questions JSON NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_resumes_user_created (user_id, created_at),
+  CONSTRAINT fk_resumes_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+`;
+
 function parseJson(value, fallback) {
   if (value === null || value === undefined) return fallback;
   if (typeof value === 'string') {
@@ -192,16 +328,40 @@ class MySqlDbService {
   }
 
   getConfig() {
+    const connUrl = process.env.DATABASE_URL || process.env.MYSQL_URL || process.env.MYSQL_PUBLIC_URL;
+    if (connUrl) {
+      const parsed = new URL(connUrl);
+      const dbName = parsed.pathname.replace(/^\//, '') || process.env.DB_NAME || 'ai_interview_coach';
+      const sslParam = parsed.searchParams.get('ssl-mode') || parsed.searchParams.get('ssl');
+      const useSsl =
+        process.env.DB_SSL === 'true' ||
+        (process.env.DB_SSL !== 'false' && (sslParam === 'REQUIRED' || sslParam === 'true' || !['127.0.0.1', 'localhost'].includes(parsed.hostname)));
+      return {
+        host: parsed.hostname,
+        port: Number(parsed.port || 3306),
+        user: decodeURIComponent(parsed.username),
+        password: decodeURIComponent(parsed.password),
+        database: dbName,
+        ssl: useSsl ? { rejectUnauthorized: false } : undefined
+      };
+    }
+
+    const host = process.env.DB_HOST || '127.0.0.1';
     const dbName = process.env.DB_NAME || 'ai_interview_coach';
     if (!/^[a-zA-Z0-9_]+$/.test(dbName)) {
       throw new Error(`Invalid DB_NAME "${dbName}". Only letters, numbers, and underscores are allowed.`);
     }
+    const useSsl =
+      process.env.DB_SSL === 'true' ||
+      (process.env.DB_SSL !== 'false' && !['127.0.0.1', 'localhost'].includes(host));
+
     return {
-      host: process.env.DB_HOST || '127.0.0.1',
+      host,
       port: Number(process.env.DB_PORT || 3306),
       user: process.env.DB_USER || 'root',
       password: process.env.DB_PASSWORD || '',
-      database: dbName
+      database: dbName,
+      ssl: useSsl ? { rejectUnauthorized: false } : undefined
     };
   }
 
@@ -212,20 +372,34 @@ class MySqlDbService {
     this.initPromise = (async () => {
       const cfg = this.getConfig();
 
-      // 1. Ensure database exists
-      const bootstrapConn = await mysql.createConnection({
-        host: cfg.host,
-        port: cfg.port,
-        user: cfg.user,
-        password: cfg.password,
-        allowPublicKeyRetrieval: true
-      });
-      try {
-        await bootstrapConn.query(
-          `CREATE DATABASE IF NOT EXISTS \`${cfg.database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
+      if (process.env.VERCEL && ['127.0.0.1', 'localhost'].includes(cfg.host)) {
+        throw new Error(
+          'MySQL cloud credentials are not configured in Vercel Environment Variables (set DATABASE_URL or DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME).'
         );
-      } finally {
-        await bootstrapConn.end();
+      }
+
+      // 1. Ensure database exists (skip gracefully if managed MySQL restricts CREATE DATABASE)
+      try {
+        const bootstrapConn = await mysql.createConnection({
+          host: cfg.host,
+          port: cfg.port,
+          user: cfg.user,
+          password: cfg.password,
+          ssl: cfg.ssl,
+          allowPublicKeyRetrieval: true,
+          connectTimeout: 6000
+        });
+        try {
+          await bootstrapConn.query(
+            `CREATE DATABASE IF NOT EXISTS \`${cfg.database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
+          );
+        } finally {
+          await bootstrapConn.end();
+        }
+      } catch (err) {
+        if (err.code !== 'ER_DBACCESS_DENIED_ERROR' && err.code !== 'ER_ACCESS_DENIED_ERROR') {
+          throw err;
+        }
       }
 
       // 2. Create connection pool bound to target database
@@ -235,16 +409,20 @@ class MySqlDbService {
         user: cfg.user,
         password: cfg.password,
         database: cfg.database,
+        ssl: cfg.ssl,
         allowPublicKeyRetrieval: true,
+        connectTimeout: 6000,
         waitForConnections: true,
-        connectionLimit: 10,
+        connectionLimit: process.env.VERCEL ? 4 : 10,
         queueLimit: 0,
         multipleStatements: true
       });
 
-      // 3. Apply SQL schema
+      // 3. Apply SQL schema (with embedded fallback for serverless bundling)
       const schemaPath = path.resolve(__dirname, '../database/schema.sql');
-      const schemaSql = fs.readFileSync(schemaPath, 'utf8');
+      const schemaSql = fs.existsSync(schemaPath)
+        ? fs.readFileSync(schemaPath, 'utf8')
+        : FALLBACK_SCHEMA_SQL;
       await this.pool.query(schemaSql);
 
       // Ensure coding_problems.test_cases preserves JSON key order (MEDIUMTEXT instead of MySQL JSON)

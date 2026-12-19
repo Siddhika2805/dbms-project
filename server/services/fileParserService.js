@@ -1,4 +1,3 @@
-import pdfParse from 'pdf-parse';
 import mammoth from 'mammoth';
 
 export async function extractTextFromFile(fileBuffer, mimetype, originalname) {
@@ -6,6 +5,7 @@ export async function extractTextFromFile(fileBuffer, mimetype, originalname) {
     const filename = (originalname || "").toLowerCase();
 
     if (mimetype === 'application/pdf' || filename.endsWith('.pdf')) {
+      const { default: pdfParse } = await import('pdf-parse/lib/pdf-parse.js');
       const data = await pdfParse(fileBuffer);
       return data.text ? data.text.trim() : "";
     }
