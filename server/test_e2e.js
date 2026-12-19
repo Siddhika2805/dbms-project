@@ -80,7 +80,7 @@ async function runTests() {
       })
     });
     const data = await res.json();
-    if (!data.success || !data.evaluation?.score) throw new Error("Answer evaluation failed");
+    if (!data.success || typeof data.evaluation?.score !== 'number') throw new Error("Answer evaluation failed");
   });
 
   // 6. Next Question (Adaptive)
@@ -102,7 +102,7 @@ async function runTests() {
       body: JSON.stringify({})
     });
     const data = await res.json();
-    if (!data.success || !data.interview.overallEvaluation?.overallScore) {
+    if (!data.success || typeof data.interview.overallEvaluation?.overallScore !== 'number') {
       throw new Error("Complete interview report generation failed");
     }
   });
