@@ -1032,5 +1032,205 @@ export const seedQuestions = [
       "What questions do you have for us about our engineering team?",
       "What makes a code review culture toxic vs constructive?"
     ]
+  },
+  {
+    id: "hr-star-07",
+    role: "All",
+    topic: "Behavioral",
+    subtopic: "Teamwork & Communication",
+    category: "Behavioral",
+    difficulty: "Easy",
+    difficultyLevel: 1,
+    question: "Tell me about a time you collaborated closely with a designer or product manager to ship a user-facing feature. How did you align on edge cases?",
+    expectedConcepts: [
+      "Clear cross-functional communication",
+      "Translating design/product intent into technical constraints",
+      "Smooth delivery and measurable user improvement"
+    ],
+    sampleAnswer: "When building a live coding editor with our designer, loading states and error messages weren't specified for slow networks. I sketched three lightweight inline error states, reviewed them in a quick 15-minute sync, and implemented optimistic UI feedback. We shipped on schedule and support tickets around submission timeouts dropped to zero.",
+    followUps: [
+      "How do you push back diplomatically when a design adds heavy engineering complexity?",
+      "What tools or rituals keep cross-functional teams aligned?"
+    ]
+  },
+  {
+    id: "hr-star-08",
+    role: "All",
+    topic: "Behavioral",
+    subtopic: "Adaptability",
+    category: "Behavioral",
+    difficulty: "Easy",
+    difficultyLevel: 1,
+    question: "Describe a time you had to quickly pick up an unfamiliar codebase or tool to fix an urgent issue.",
+    expectedConcepts: [
+      "Systematic exploration (tests, entry points, logs)",
+      "Fast root-cause isolation",
+      "Documenting findings for the team"
+    ],
+    sampleAnswer: "In my first week on a new service, an authentication webhook started returning 500s. I read the route middleware, added structured logging around token verification, and traced it to a missing URL-encoding step on base64 claims. I shipped the fix with a regression test in two hours and updated the onboarding README.",
+    followUps: [
+      "What is your checklist when onboarding onto a large legacy repository?",
+      "How do you balance speed vs thoroughness during an urgent fix?"
+    ]
+  },
+  {
+    id: "hr-star-09",
+    role: "All",
+    topic: "Behavioral",
+    subtopic: "Technical Leadership",
+    category: "Behavioral",
+    difficulty: "Hard",
+    difficultyLevel: 3,
+    question: "Tell me about a high-stakes architectural decision you championed that faced initial resistance from stakeholders. How did you build consensus and measure success?",
+    expectedConcepts: [
+      "Quantified problem framing and RFC/prototype",
+      "Addressing stakeholder concerns objectively",
+      "Post-launch metrics proving the architecture paid off"
+    ],
+    sampleAnswer: "Our API monolith suffered cascading timeouts during traffic spikes. I proposed decoupling heavy PDF/AI processing behind an async worker queue, which leadership initially worried would delay roadmap features. I ran a 2-day proof-of-concept showing p99 latency dropping from 4.2s to 190ms, got buy-in for a 1-week migration, and reduced 5xx errors by 98%.",
+    followUps: [
+      "What would you have done if your prototype hadn't shown clear gains?",
+      "How do you prevent over-engineering when advocating for architectural changes?"
+    ]
+  },
+  {
+    id: "hr-star-10",
+    role: "All",
+    topic: "Behavioral",
+    subtopic: "Customer Obsession",
+    category: "Behavioral",
+    difficulty: "Hard",
+    difficultyLevel: 3,
+    question: "Describe a situation where quantitative metrics looked healthy, yet user feedback showed a bad experience. How did you investigate and resolve it?",
+    expectedConcepts: [
+      "Looking beyond surface dashboards",
+      "Qualitative user session analysis / reproduction",
+      "Meaningful product & engineering fix"
+    ],
+    sampleAnswer: "Our API reported 99.9% 200 OK responses, yet candidates complained that interview evaluations felt inaccurate. Reviewing raw logs revealed our fallback scorer was giving partial credit to off-topic answers, masking user frustration. I added strict relevance/contradiction checks and unit tests on nonsensical inputs, raising user satisfaction scores significantly.",
+    followUps: [
+      "Which telemetry signals do you track to catch silent quality regressions?",
+      "How do you prioritize qualitative bug reports against roadmap features?"
+    ]
+  },
+  {
+    id: "hr-general-06",
+    role: "All",
+    topic: "HR",
+    subtopic: "Prioritization & Work Style",
+    category: "HR",
+    difficulty: "Medium",
+    difficultyLevel: 2,
+    question: "How do you manage multiple simultaneous bugs, pull requests, and feature deadlines without burning out or dropping quality?",
+    expectedConcepts: [
+      "Impact vs urgency triage",
+      "Time-boxing deep work vs review blocks",
+      "Proactive expectation setting"
+    ],
+    sampleAnswer: "I triage tasks every morning by user impact and blocking dependencies—unblocking teammates' PRs and production issues first, then protecting 2-hour deep-work blocks for complex feature work. When scope exceeds capacity, I flag trade-offs to my lead early so we reprioritize deliberately instead of sacrificing test coverage.",
+    followUps: [
+      "How do you handle sudden context switches during an incident?",
+      "What signals tell you a sprint plan is overloaded?"
+    ]
+  },
+  {
+    id: "hr-general-07",
+    role: "All",
+    topic: "HR",
+    subtopic: "Decision Making",
+    category: "HR",
+    difficulty: "Medium",
+    difficultyLevel: 2,
+    question: "How do you decide when to build a custom solution in-house versus adopting an existing library or managed service?",
+    expectedConcepts: [
+      "Core differentiator vs commodity infrastructure",
+      "Total cost of ownership (maintenance, security patches, lock-in)",
+      "Time-to-market and team expertise"
+    ],
+    sampleAnswer: "I buy or adopt proven open-source/managed tools for commodity capabilities—like auth, Postgres hosting, or PDF parsing—where security maintenance and reliability outweigh customization. I build in-house only when the logic is our core product differentiator or when third-party abstractions create unacceptable performance or vendor lock-in constraints.",
+    followUps: [
+      "Tell me about a third-party dependency choice you later regretted.",
+      "How do you evaluate an open-source package before adding it?"
+    ]
+  },
+  {
+    id: "hr-general-08",
+    role: "All",
+    topic: "HR",
+    subtopic: "Ethical Engineering",
+    category: "HR",
+    difficulty: "Hard",
+    difficultyLevel: 3,
+    question: "What would you do if you discovered a critical security or privacy vulnerability right before a major launch deadline and management wanted to ship anyway?",
+    expectedConcepts: [
+      "Clear risk quantification (blast radius, compliance, user trust)",
+      "Proposing rapid mitigation or feature-flag gating",
+      "Professional escalation without compromise on user safety"
+    ],
+    sampleAnswer: "I would clearly document the exact exploit vector, data exposure risk, and remediation estimate rather than raising a vague objection. Alongside that, I'd propose practical launch options—such as disabling the affected endpoint behind a feature flag or applying a targeted hotfix before release—so leadership can launch safely without exposing user data.",
+    followUps: [
+      "How do you communicate technical security risks to non-technical executives?",
+      "What automated checks prevent similar vulnerabilities from reaching release candidates?"
+    ]
+  },
+  {
+    id: "hr-general-09",
+    role: "All",
+    topic: "HR",
+    subtopic: "Long-Term Vision",
+    category: "HR",
+    difficulty: "Hard",
+    difficultyLevel: 3,
+    question: "When joining a fast-growing engineering team, how do you balance shipping features quickly with paying down technical debt over your first 90 days?",
+    expectedConcepts: [
+      "Listening and learning existing architecture first",
+      "Boy Scout rule (incremental cleanup near touched code)",
+      "Linking tech debt refactors to measurable velocity or reliability wins"
+    ],
+    sampleAnswer: "In the first 30 days I focus on understanding why current trade-offs exist before proposing rewrites. I address small debt incrementally in files I already touch (Boy Scout rule) and reserve larger refactors for areas measurably slowing delivery or causing incidents—framing every refactor proposal around concrete velocity and reliability metrics.",
+    followUps: [
+      "How do you measure the ROI of refactoring technical debt?",
+      "What separates healthy pragmatism from reckless shortcuts?"
+    ]
+  },
+  {
+    id: "hr-general-10",
+    role: "All",
+    topic: "HR",
+    subtopic: "Career Goals",
+    category: "HR",
+    difficulty: "Medium",
+    difficultyLevel: 2,
+    question: "Where do you want to grow technically over the next two years, and how does this role fit into that plan?",
+    expectedConcepts: [
+      "Concrete technical growth areas (system scale, architecture, mentorship)",
+      "Alignment with the company's engineering challenges",
+      "Focus on delivering measurable impact"
+    ],
+    sampleAnswer: "Over the next two years, I want to deepen my expertise in distributed backend systems, query performance at scale, and end-to-end product ownership while mentoring newer engineers. This role aligns directly because your stack combines high-throughput data workflows with fast-iterating user features where I can contribute immediately and grow into architectural leadership.",
+    followUps: [
+      "What kind of mentorship or challenges help you grow fastest?",
+      "How do you measure your own growth as an engineer?"
+    ]
+  },
+  {
+    id: "hr-general-11",
+    role: "All",
+    topic: "HR",
+    subtopic: "Disagreement & Alignment",
+    category: "HR",
+    difficulty: "Hard",
+    difficultyLevel: 3,
+    question: "Tell me about a time a decision went against your recommendation. How did you respond afterward—did you disagree and commit?",
+    expectedConcepts: [
+      "Expressing concerns clearly with data before decision",
+      "Committing fully to execution once decided (Disagree and Commit)",
+      "Supporting the team without passive resistance"
+    ],
+    sampleAnswer: "I once recommended PostgreSQL over a document store for an analytics feature, presenting relational query benchmarks. Leadership chose the document store to match another team's existing deployment pipeline. Once decided, I committed 100%, designed clean indexing strategies to mitigate aggregation bottlenecks, and helped the team launch smoothly.",
+    followUps: [
+      "When should an engineer NOT disagree and commit?",
+      "What happened later with that architectural choice?"
+    ]
   }
 ];

@@ -107,7 +107,10 @@ export const api = {
   // Question Bank & Practice
   questions: {
     getAll: (params = {}) => {
-      const query = new URLSearchParams(params).toString();
+      const cleanParams = Object.fromEntries(
+        Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '')
+      );
+      const query = new URLSearchParams(cleanParams).toString();
       return request(`/questions${query ? `?${query}` : ''}`);
     },
     getBookmarked: () => request('/questions/bookmarked'),

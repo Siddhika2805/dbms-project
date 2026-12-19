@@ -7,24 +7,31 @@ export async function getQuestions(req, res) {
     let questions = await db.getAllQuestions();
     const bookmarkedIds = await db.getBookmarkedQuestionIds(req.user?._id);
 
-    if (category && category !== 'All') {
-      questions = questions.filter(q => q.category?.toLowerCase() === category.toLowerCase());
+    const clean = (val) => (val && val !== 'All' && val !== 'undefined' && val !== 'null' ? val : null);
+    const catFilter = clean(category);
+    const topicFilter = clean(topic);
+    const diffFilter = clean(difficulty);
+    const roleFilter = clean(role);
+    const searchFilter = clean(search);
+
+    if (catFilter) {
+      questions = questions.filter(q => q.category?.toLowerCase() === catFilter.toLowerCase());
     }
 
-    if (topic && topic !== 'All') {
-      questions = questions.filter(q => q.topic?.toLowerCase().includes(topic.toLowerCase()));
+    if (topicFilter) {
+      questions = questions.filter(q => q.topic?.toLowerCase().includes(topicFilter.toLowerCase()));
     }
 
-    if (difficulty && difficulty !== 'All') {
-      questions = questions.filter(q => q.difficulty?.toLowerCase() === difficulty.toLowerCase());
+    if (diffFilter) {
+      questions = questions.filter(q => q.difficulty?.toLowerCase() === diffFilter.toLowerCase());
     }
 
-    if (role && role !== 'All') {
-      questions = questions.filter(q => q.role === 'All' || q.role?.toLowerCase().includes(role.toLowerCase()));
+    if (roleFilter) {
+      questions = questions.filter(q => q.role === 'All' || q.role?.toLowerCase().includes(roleFilter.toLowerCase()));
     }
 
-    if (search && search.trim()) {
-      const s = search.toLowerCase();
+    if (searchFilter && searchFilter.trim()) {
+      const s = searchFilter.toLowerCase();
       questions = questions.filter(q =>
         q.question.toLowerCase().includes(s) ||
         q.topic.toLowerCase().includes(s) ||
