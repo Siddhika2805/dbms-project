@@ -18,7 +18,6 @@ import DashboardPage from './pages/DashboardPage.jsx';
 import InterviewSetupPage from './pages/InterviewSetupPage.jsx';
 import ActiveInterviewPage from './pages/ActiveInterviewPage.jsx';
 import InterviewResultsPage from './pages/InterviewResultsPage.jsx';
-import JobDescriptionPage from './pages/JobDescriptionPage.jsx';
 import CodingInterviewPage from './pages/CodingInterviewPage.jsx';
 import PracticePage from './pages/PracticePage.jsx';
 import QuestionBankPage from './pages/QuestionBankPage.jsx';
@@ -83,8 +82,6 @@ export default function App() {
                   <Route path="/questions" element={<QuestionBankPage />} />
                   <Route path="/coding" element={<CodingInterviewPage />} />
                   <Route path="/practice" element={<PracticePage />} />
-                  <Route path="/job-description" element={<JobDescriptionPage />} />
-                  <Route path="/resume" element={<Navigate to="/job-description" replace />} />
                   <Route path="/progress" element={<ProgressPage />} />
                   <Route path="/preparation-plan" element={<PreparationPlanPage />} />
 

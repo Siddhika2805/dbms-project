@@ -29,10 +29,9 @@ export default function Footer() {
             <h4 className="text-xs font-semibold text-slate-200 uppercase tracking-wider mb-4">Core Modules</h4>
             <ul className="space-y-2 text-xs text-slate-400">
               <li><Link to="/interview/setup" className="hover:text-indigo-400 transition-colors">Adaptive Mock Interview</Link></li>
-              <li><Link to="/resume" className="hover:text-indigo-400 transition-colors">Resume Project Analyzer</Link></li>
-              <li><Link to="/job-description" className="hover:text-indigo-400 transition-colors">Job Description Matcher</Link></li>
               <li><Link to="/coding" className="hover:text-indigo-400 transition-colors">Live Coding Studio</Link></li>
               <li><Link to="/practice" className="hover:text-indigo-400 transition-colors">Topic Drills & Practice</Link></li>
+              <li><Link to="/questions" className="hover:text-indigo-400 transition-colors">Question Bank</Link></li>
             </ul>
           </div>
 

@@ -24,7 +24,6 @@ export default function OnboardingPage() {
   const [targetRole, setTargetRole] = useState(user?.targetRole || 'Full Stack Developer');
   const [experienceLevel, setExperienceLevel] = useState(user?.experienceLevel || '1-3 years');
   const [skills, setSkills] = useState(user?.skills || ['React', 'Node.js', 'JavaScript', 'SQL']);
-  const [jobText, setJobText] = useState('');
   const [interviewGoals, setInterviewGoals] = useState([
     'Ace System Design questions',
     'Structure STAR behavioral stories',
@@ -63,15 +62,6 @@ export default function OnboardingPage() {
         interviewGoals
       });
 
-      // 2. Analyze Job description if provided
-      if (jobText.trim()) {
-        try {
-          await api.jobs.analyze({ jobText });
-        } catch (e) {
-          console.warn("Job analysis non-blocking error:", e);
-        }
-      }
-
       navigate('/dashboard');
     } catch (err) {
       console.error("Onboarding failed:", err);
@@ -91,12 +81,11 @@ export default function OnboardingPage() {
               Candidate Onboarding Wizard
             </span>
             <h1 className="text-xl sm:text-2xl font-extrabold text-white mt-0.5">
-              Step {step} of 6: {
+              Step {step} of 5: {
                 step === 1 ? 'Basic Information' :
                 step === 2 ? 'Target Role' :
                 step === 3 ? 'Experience Level' :
-                step === 4 ? 'Core Skills' :
-                step === 5 ? 'Job Description' : 'Interview Goals'
+                step === 4 ? 'Core Skills' : 'Interview Goals'
               }
             </h1>
           </div>
@@ -109,7 +98,7 @@ export default function OnboardingPage() {
               Skip to Dashboard →
             </button>
             <span className="text-xs font-mono text-slate-400 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-800">
-              {Math.round((step / 6) * 100)}% Complete
+              {Math.round((step / 5) * 100)}% Complete
             </span>
           </div>
         </div>
@@ -118,7 +107,7 @@ export default function OnboardingPage() {
         <div className="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
           <div
             className="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-400 transition-all duration-300"
-            style={{ width: `${(step / 6) * 100}%` }}
+            style={{ width: `${(step / 5) * 100}%` }}
           />
         </div>
       </div>
@@ -235,25 +224,8 @@ export default function OnboardingPage() {
           </div>
         )}
 
-        {/* Step 5: Job Description */}
+        {/* Step 5: Goals */}
         {step === 5 && (
-          <div className="space-y-4">
-            <h3 className="text-lg font-bold text-white">Target Job Description (Optional)</h3>
-            <p className="text-xs text-slate-400">
-              Paste a specific job opening description. The AI will benchmark your skills and simulate role-specific interview rounds.
-            </p>
-            <textarea
-              rows={6}
-              value={jobText}
-              onChange={(e) => setJobText(e.target.value)}
-              placeholder="Paste job requirements, responsibilities, and required stack here..."
-              className="w-full p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 text-xs focus:outline-none focus:border-indigo-500"
-            />
-          </div>
-        )}
-
-        {/* Step 6: Goals */}
-        {step === 6 && (
           <div className="space-y-4">
             <h3 className="text-lg font-bold text-white">What are your primary interview goals?</h3>
             <p className="text-xs text-slate-400">
@@ -307,7 +279,7 @@ export default function OnboardingPage() {
             </button>
           ) : <div />}
 
-          {step < 6 ? (
+          {step < 5 ? (
             <button
               type="button"
               onClick={() => setStep(step + 1)}

@@ -3,7 +3,6 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import authRoutes from './routes/authRoutes.js';
 import interviewRoutes from './routes/interviewRoutes.js';
-import jobRoutes from './routes/jobRoutes.js';
 import codingRoutes from './routes/codingRoutes.js';
 import progressRoutes from './routes/progressRoutes.js';
 import questionsRoutes from './routes/questionsRoutes.js';
@@ -70,7 +69,6 @@ app.use('/api', async (req, res, next) => {
 // Mount Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/interviews', interviewRoutes);
-app.use('/api/jobs', jobRoutes);
 app.use('/api/coding', codingRoutes);
 app.use('/api/progress', progressRoutes);
 app.use('/api/questions', questionsRoutes);

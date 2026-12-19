@@ -35,7 +35,6 @@ export default function Navbar() {
   const navLinks = [
     { name: 'Dashboard', path: '/dashboard', icon: Layers },
     { name: 'Mock Interview', path: '/interview/setup', icon: Bot },
-    { name: 'Job Matcher', path: '/job-description', icon: Briefcase },
     { name: 'Coding Studio', path: '/coding', icon: Code },
     { name: 'Practice', path: '/practice', icon: Zap },
     { name: 'Question Bank', path: '/questions', icon: Layers },
@@ -95,7 +94,6 @@ export default function Navbar() {
               <Link to="/#how-it-works" className="hover:text-white transition-colors">How It Works</Link>
               <Link to="/questions" className="hover:text-white transition-colors">Question Bank</Link>
               <Link to="/coding" className="hover:text-white transition-colors">Coding Studio</Link>
-              <Link to="/job-description" className="hover:text-white transition-colors">Job Matcher</Link>
               <Link to="/practice" className="hover:text-white transition-colors">Practice</Link>
             </nav>
           )}
@@ -243,9 +241,6 @@ export default function Navbar() {
                 </Link>
                 <Link to="/coding" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-xs font-medium text-slate-200">
                   <Code className="w-4 h-4 text-emerald-400" /> Coding Studio
-                </Link>
-                <Link to="/job-description" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-xs font-medium text-slate-200">
-                  <Briefcase className="w-4 h-4 text-cyan-400" /> Job Matcher
                 </Link>
                 <Link to="/practice" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-xs font-medium text-slate-200">
                   <Zap className="w-4 h-4 text-amber-400" /> Practice Drills

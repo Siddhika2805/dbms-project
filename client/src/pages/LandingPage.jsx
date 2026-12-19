@@ -7,7 +7,7 @@ import {
   Zap,
   Target,
   FileText,
-  Briefcase,
+  Layers,
   Code,
   TrendingUp,
   CheckCircle2,
@@ -191,11 +191,11 @@ export default function LandingPage() {
           {/* Card 2 */}
           <div className="p-6 rounded-2xl glass-card glass-card-hover space-y-3">
             <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
-              <Briefcase className="w-5 h-5" />
+              <Layers className="w-5 h-5" />
             </div>
-            <h3 className="text-base font-bold text-white">Job Description Matcher</h3>
+            <h3 className="text-base font-bold text-white">50+ Curated Q&A Repository</h3>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Compare your skills against target job descriptions. Calculate match score percentages, detect critical skill gaps, and get recommendations.
+              Browse vetted interview questions across Java, React, System Design, SQL, and Behavioral STAR rounds with model answers.
             </p>
           </div>
 
@@ -261,7 +261,7 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[
               { step: '01', title: 'Target Role & Skills', desc: 'Select your target engineering specialization and verified technical skill stack.', icon: Target },
-              { step: '02', title: 'Choose Job Description', desc: 'Paste the target job requirements to compute match scores and detect skill gaps.', icon: Briefcase },
+              { step: '02', title: 'Explore Question Bank', desc: 'Review 50+ curated technical, behavioral, and system design questions with model answers.', icon: Layers },
               { step: '03', title: 'Practice Interview', desc: 'Engage in conversational mock interviews with adaptive interviewer personas.', icon: Bot },
               { step: '04', title: 'Get AI Feedback', desc: 'Receive score breakdowns, interviewer perspective, and exemplary model answers.', icon: Sparkles },
               { step: '05', title: 'Target Weaknesses', desc: 'Follow dynamically generated 7-day study plans targeting your diagnosed gaps.', icon: TrendingUp },

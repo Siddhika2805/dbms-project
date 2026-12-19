@@ -16,7 +16,6 @@ export async function setupInterview(req, res) {
     } = req.body;
 
     const user = req.user;
-    const jobData = await db.getJobDescriptionByUserId(user._id);
 
     const interview = await db.createInterview({
       userId: user._id,
@@ -42,7 +41,7 @@ export async function setupInterview(req, res) {
       previousQuestions: [],
       previousAnswers: [],
       previousScores: [],
-      jobData
+      jobData: null
     }, customApiKey);
 
     const questionObj = {
@@ -161,7 +160,6 @@ export async function getNextQuestion(req, res) {
     }
 
     const user = await db.findUserById(interview.userId);
-    const jobData = await db.getJobDescriptionByUserId(interview.userId);
 
     const previousQuestions = interview.questions;
     const previousAnswers = previousQuestions.map(q => q.candidateAnswer).filter(Boolean);
@@ -203,7 +201,7 @@ export async function getNextQuestion(req, res) {
         previousQuestions,
         previousAnswers,
         previousScores,
-        jobData
+        jobData: null
       }, customApiKey);
     }
 

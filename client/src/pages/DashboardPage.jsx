@@ -304,12 +304,12 @@ export default function DashboardPage() {
             </Link>
 
             <Link
-              to="/job-description"
+              to="/practice"
               className="p-3 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-indigo-500/40 transition-all flex items-center justify-between group"
             >
               <div className="flex items-center gap-2.5">
-                <Briefcase className="w-4 h-4 text-cyan-400" />
-                <span className="text-xs font-semibold text-white">Job Skill Gap Matcher</span>
+                <Zap className="w-4 h-4 text-cyan-400" />
+                <span className="text-xs font-semibold text-white">Topic Practice Drills</span>
               </div>
               <ArrowRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-white transition-colors" />
             </Link>

@@ -107,22 +107,7 @@ async function runTests() {
     }
   });
 
-  // 8. Job Description Matching & Gap Analysis
-  await test("Job Description Match Score & Gap Matrix", async () => {
-    const res = await fetch(`${BASE_URL}/jobs/analyze`, {
-      method: 'POST',
-      headers: authHeaders(),
-      body: JSON.stringify({
-        jobText: "Looking for a Full Stack Engineer proficient in React, Node.js, SQL, and System Design.",
-        company: "Stripe",
-        role: "Full Stack Engineer"
-      })
-    });
-    const data = await res.json();
-    if (!data.success || !data.job.matchScore) throw new Error("Job matching failed");
-  });
-
-  // 10. Coding Test Runner & Evaluation
+  // 8. Coding Test Runner & Evaluation
   await test("Coding Sandbox Execution & Complexity Review", async () => {
     const execRes = await fetch(`${BASE_URL}/coding/execute`, {
       method: 'POST',

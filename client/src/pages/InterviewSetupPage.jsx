@@ -33,7 +33,6 @@ export default function InterviewSetupPage() {
     { id: 'Technical', title: 'Technical Round', desc: 'Core languages, data structures, databases, and system internals.' },
     { id: 'Behavioral', title: 'Behavioral (STAR)', desc: 'Conflict resolution, leadership, failure recovery & STAR evaluation.' },
     { id: 'HR', title: 'HR & Culture Fit', desc: 'Introductions, motivations, company alignment, and career aspirations.' },
-    { id: 'Job-Specific', title: 'Job-Specific Simulation', desc: 'Questions customized to the responsibilities of your target job description.' },
     { id: 'Mixed', title: 'Mixed Comprehensive', desc: 'Balanced combination of technical depth and behavioral questions.' }
   ];
 

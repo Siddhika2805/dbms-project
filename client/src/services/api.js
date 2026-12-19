@@ -87,12 +87,6 @@ export const api = {
   },
 
 
-  // Jobs
-  jobs: {
-    analyze: (formData) => request('/jobs/analyze', { method: 'POST', body: formData }),
-    get: () => request('/jobs')
-  },
-
   // Coding
   coding: {
     getProblems: () => request('/coding/problems'),

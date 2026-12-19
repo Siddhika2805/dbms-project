@@ -5,7 +5,6 @@ export async function getDashboardData(req, res) {
   try {
     const user = req.user;
     const interviews = await db.listUserInterviews(user._id);
-    const job = await db.getJobDescriptionByUserId(user._id);
     const plan = await db.getPreparationPlan(user._id);
 
     // Compute aggregated weaknesses from all past interviews
@@ -58,7 +57,6 @@ export async function getDashboardData(req, res) {
         recentInterviews,
         strengths: Array.from(allStrengths).slice(0, 5),
         weaknesses: Array.from(allWeaknesses).slice(0, 5),
-        hasJobDescription: Boolean(job),
         activePlan: plan,
         dailyRecommendation: {
           title: "Practice 5 SQL optimization questions today",
