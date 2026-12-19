@@ -79,7 +79,7 @@ export default function QuestionBankPage() {
       <div className="space-y-1.5 border-b border-slate-800 pb-5">
         <div className="flex items-center gap-2">
           <Badge variant="cyan">Curated Question Repository</Badge>
-          <span className="text-xs text-slate-400">100+ Bar Raiser Questions</span>
+          <span className="text-xs text-slate-400">50 Curated Bar Raiser Questions</span>
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
           Question Bank & Answer Repository

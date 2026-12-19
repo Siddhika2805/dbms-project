@@ -356,7 +356,7 @@ export class PostgresDbService {
     const pool = this.pool;
 
     const qRes = await pool.query('SELECT COUNT(*)::int AS cnt FROM questions');
-    if (qRes.rows[0].cnt === 0) {
+    if (qRes.rows[0].cnt < seedQuestions.length) {
       for (const q of seedQuestions) {
         await pool.query(
           `INSERT INTO questions (id, role, topic, subtopic, category, difficulty, difficulty_level, question, expected_concepts, sample_answer, follow_ups)

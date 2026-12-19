@@ -465,9 +465,9 @@ class MySqlDbService {
   async seedInitialData() {
     const pool = this.pool;
 
-    // Seed Questions catalog if empty
+    // Seed / sync Questions catalog if any new questions were added
     const [[{ qCount }]] = await pool.query('SELECT COUNT(*) AS qCount FROM questions');
-    if (qCount === 0 && seedQuestions.length > 0) {
+    if (qCount < seedQuestions.length && seedQuestions.length > 0) {
       const values = seedQuestions.map((q) => [
         q.id,
         q.role || 'Software Engineer',
