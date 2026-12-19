@@ -561,8 +561,8 @@ export class PostgresDbService {
     const now = new Date();
     const skills = userData.skills || ['JavaScript', 'React', 'Node.js'];
     const goals = userData.interviewGoals || ['Prepare for upcoming interviews'];
-    const breakdown = { technical: 68, communication: 64, problemSolving: 66, confidence: 60, clarity: 67 };
-    const badges = [{ id: 'badge_welcome', name: 'Welcome Aboard', icon: 'Sparkles', unlockedAt: now }];
+    const breakdown = { technical: 0, communication: 0, problemSolving: 0, confidence: 0, clarity: 0 };
+    const badges = [];
 
     await pool.query(
       `INSERT INTO users (id, name, email, password, target_role, experience_level, skills, interview_goals, readiness_score, readiness_breakdown, xp, streak_days, last_active_date, badges, created_at)
@@ -576,10 +576,10 @@ export class PostgresDbService {
         userData.experienceLevel || '1-3 years',
         JSON.stringify(skills),
         JSON.stringify(goals),
-        65,
+        0,
         JSON.stringify(breakdown),
-        100,
-        1,
+        0,
+        0,
         now,
         JSON.stringify(badges),
         now

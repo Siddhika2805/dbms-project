@@ -44,14 +44,17 @@ export default function DashboardPage() {
     fetchDashboard();
   }, []);
 
-  const readiness = dashboardData?.user?.readinessScore || user?.readinessScore || 74;
-  const breakdown = dashboardData?.user?.readinessBreakdown || user?.readinessBreakdown || {
-    technical: 82,
-    communication: 71,
-    problemSolving: 84,
-    confidence: 63,
-    clarity: 79
+  const readiness = dashboardData?.user?.readinessScore ?? user?.readinessScore ?? 0;
+  const breakdown = dashboardData?.user?.readinessBreakdown ?? user?.readinessBreakdown ?? {
+    technical: 0,
+    communication: 0,
+    problemSolving: 0,
+    confidence: 0,
+    clarity: 0
   };
+  const streakDays = dashboardData?.user?.streakDays ?? user?.streakDays ?? 0;
+  const strengths = dashboardData?.strengths ?? [];
+  const weaknesses = dashboardData?.weaknesses ?? [];
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -75,7 +78,9 @@ export default function DashboardPage() {
             {getGreeting()}, {user?.name || 'Siddhika'} 🚀
           </h1>
           <p className="text-xs sm:text-sm text-slate-300">
-            Let's make you interview-ready. You have an active {dashboardData?.user?.streakDays || 7}-day streak!
+            {streakDays > 0
+              ? `Let's make you interview-ready. You have an active ${streakDays}-day streak!`
+              : "Welcome! Complete your first mock interview or coding drill to start calibrating your score."}
           </p>
         </div>
 
@@ -102,7 +107,9 @@ export default function DashboardPage() {
             <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
               Job Readiness Score
             </span>
-            <Badge variant="success" size="sm">Active Calibration</Badge>
+            <Badge variant={readiness > 0 ? 'success' : 'default'} size="sm">
+              {readiness > 0 ? 'Active Calibration' : 'Not Calibrated Yet'}
+            </Badge>
           </div>
 
           <div className="py-2">
@@ -170,10 +177,10 @@ export default function DashboardPage() {
           </div>
           <div>
             <h4 className="text-base font-bold text-white">
-              {dashboardData?.dailyRecommendation?.title || "Practice 5 SQL optimization questions today."}
+              {dashboardData?.dailyRecommendation?.title || "Complete your first AI mock interview"}
             </h4>
             <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-              {dashboardData?.dailyRecommendation?.subtitle || "Targeting your identified weakness in Database Indexing and query plan analysis."}
+              {dashboardData?.dailyRecommendation?.subtitle || "Take an adaptive session to calibrate your readiness score, strengths, and focus areas."}
             </p>
           </div>
           <div className="pt-2 flex flex-wrap items-center gap-3">
@@ -205,9 +212,13 @@ export default function DashboardPage() {
                 <CheckCircle2 className="w-3.5 h-3.5" /> Top Strengths
               </span>
               <div className="flex flex-wrap gap-1.5">
-                {(dashboardData?.strengths || ["Java", "OOP", "Problem Solving", "React"]).map((s, idx) => (
-                  <Badge key={idx} variant="success" size="sm">{s}</Badge>
-                ))}
+                {strengths.length > 0 ? (
+                  strengths.map((s, idx) => (
+                    <Badge key={idx} variant="success" size="sm">{s}</Badge>
+                  ))
+                ) : (
+                  <span className="text-[11px] text-slate-500 italic">No strengths recorded yet — complete an interview first.</span>
+                )}
               </div>
             </div>
             <div className="pt-1">
@@ -215,9 +226,13 @@ export default function DashboardPage() {
                 <AlertTriangle className="w-3.5 h-3.5" /> Areas to Improve
               </span>
               <div className="flex flex-wrap gap-1.5">
-                {(dashboardData?.weaknesses || ["SQL Joins", "STAR Stories", "Time Complexity"]).map((w, idx) => (
-                  <Badge key={idx} variant="warning" size="sm">{w}</Badge>
-                ))}
+                {weaknesses.length > 0 ? (
+                  weaknesses.map((w, idx) => (
+                    <Badge key={idx} variant="warning" size="sm">{w}</Badge>
+                  ))
+                ) : (
+                  <span className="text-[11px] text-slate-500 italic">No weaknesses diagnosed yet.</span>
+                )}
               </div>
             </div>
           </div>

@@ -256,19 +256,23 @@ export async function completeInterview(req, res) {
     // Update user readiness score and award completion XP
     const user = await db.findUserById(interview.userId);
     if (user) {
-      const newScore = Math.round((user.readinessScore * 0.4) + (overallEvaluation.overallScore * 0.6));
+      const hasPriorScore = (user.readinessScore ?? 0) > 0;
+      const newScore = hasPriorScore
+        ? Math.round((user.readinessScore * 0.4) + (overallEvaluation.overallScore * 0.6))
+        : (overallEvaluation.overallScore ?? 0);
       const breakdown = {
-        technical: overallEvaluation.technicalScore || user.readinessBreakdown?.technical || 75,
-        communication: overallEvaluation.communicationScore || user.readinessBreakdown?.communication || 75,
-        problemSolving: overallEvaluation.problemSolvingScore || user.readinessBreakdown?.problemSolving || 75,
-        confidence: overallEvaluation.clarityScore || user.readinessBreakdown?.confidence || 70,
-        clarity: overallEvaluation.clarityScore || user.readinessBreakdown?.clarity || 75
+        technical: overallEvaluation.technicalScore ?? user.readinessBreakdown?.technical ?? 0,
+        communication: overallEvaluation.communicationScore ?? user.readinessBreakdown?.communication ?? 0,
+        problemSolving: overallEvaluation.problemSolvingScore ?? user.readinessBreakdown?.problemSolving ?? 0,
+        confidence: overallEvaluation.clarityScore ?? user.readinessBreakdown?.confidence ?? 0,
+        clarity: overallEvaluation.clarityScore ?? user.readinessBreakdown?.clarity ?? 0
       };
 
       await db.updateUser(user._id, {
         readinessScore: newScore,
         readinessBreakdown: breakdown,
-        xp: (user.xp || 0) + 100
+        xp: (user.xp || 0) + 100,
+        streakDays: Math.max(1, user.streakDays || 0)
       });
     }
 

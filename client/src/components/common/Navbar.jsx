@@ -106,11 +106,11 @@ export default function Navbar() {
                 <div className="hidden sm:flex items-center gap-2">
                   <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold">
                     <Flame className="w-3.5 h-3.5 fill-amber-400 animate-pulse" />
-                    <span>{user?.streakDays || 7}d Streak</span>
+                    <span>{user?.streakDays ?? 0}d Streak</span>
                   </div>
                   <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-xs font-semibold">
                     <Zap className="w-3.5 h-3.5 fill-indigo-400" />
-                    <span>{user?.xp || 850} XP</span>
+                    <span>{user?.xp ?? 0} XP</span>
                   </div>
                 </div>
 

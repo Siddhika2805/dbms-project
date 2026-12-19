@@ -46,40 +46,35 @@ export default function ProgressPage() {
     loadAnalytics();
   }, []);
 
-  const timelineData = progressData?.timelineData || [
-    { name: 'Baseline', score: 61, technical: 65, communication: 58 },
-    { name: 'Interview 1', score: 67, technical: 70, communication: 64 },
-    { name: 'Interview 2', score: 72, technical: 76, communication: 69 },
-    { name: 'Interview 3', score: 78, technical: 82, communication: 74 },
-    { name: 'Interview 4', score: 84, technical: 90, communication: 79 }
-  ];
+  const timelineData = progressData?.timelineData || [];
 
   const radarData = progressData?.radarData || [
-    { subject: 'Technical Depth', score: 85 },
-    { subject: 'Communication', score: 75 },
-    { subject: 'Problem Solving', score: 88 },
-    { subject: 'STAR Structure', score: 80 },
-    { subject: 'Confidence', score: 72 },
-    { subject: 'System Design', score: 79 }
+    { subject: 'Technical Depth', score: 0 },
+    { subject: 'Communication', score: 0 },
+    { subject: 'Problem Solving', score: 0 },
+    { subject: 'STAR Structure', score: 0 },
+    { subject: 'Confidence', score: 0 },
+    { subject: 'System Design', score: 0 }
   ];
 
   const stats = progressData?.stats || {
-    totalInterviewsCompleted: 5,
-    bestScore: 86,
-    averageScore: 78,
-    questionsPracticed: 28,
-    streakDays: 7,
-    totalXP: 920
+    totalInterviewsCompleted: 0,
+    bestScore: 0,
+    averageScore: 0,
+    questionsPracticed: 0,
+    streakDays: 0,
+    totalXP: 0
   };
 
   const badgeShowcase = [
-    { name: 'First Interview', icon: Target, desc: 'Completed your first AI mock session', unlocked: true },
-    { name: '7-Day Streak Master', icon: Flame, desc: 'Practiced consistently for 7 days', unlocked: true },
-    { name: 'Algorithm Ace', icon: Code, desc: 'Solved all Live Coding challenges', unlocked: true },
-    { name: 'STAR Storyteller', icon: Award, desc: 'Scored 9+ on behavioral responses', unlocked: true },
-    { name: 'High-Impact Articulation', icon: Zap, desc: 'Scored 9+ on technical clarity and depth', unlocked: true },
-    { name: '10 Interviews Completed', icon: Sparkles, desc: 'Complete 10 adaptive sessions', unlocked: false }
+    { name: 'First Interview', icon: Target, desc: 'Complete your first AI mock session', unlocked: stats.totalInterviewsCompleted >= 1 },
+    { name: '7-Day Streak Master', icon: Flame, desc: 'Practice consistently for 7 days', unlocked: stats.streakDays >= 7 },
+    { name: 'Algorithm Ace', icon: Code, desc: 'Earn 500+ XP across practice', unlocked: stats.totalXP >= 500 },
+    { name: 'STAR Storyteller', icon: Award, desc: 'Score 85%+ on an interview', unlocked: stats.bestScore >= 85 },
+    { name: 'High-Impact Articulation', icon: Zap, desc: 'Answer 15+ interview questions', unlocked: stats.questionsPracticed >= 15 },
+    { name: '10 Interviews Completed', icon: Sparkles, desc: 'Complete 10 adaptive sessions', unlocked: stats.totalInterviewsCompleted >= 10 }
   ];
+  const unlockedCount = badgeShowcase.filter(b => b.unlocked).length;
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
@@ -102,7 +97,7 @@ export default function ProgressPage() {
         <div className="p-4 rounded-2xl glass-card border border-slate-800 space-y-1">
           <span className="text-[10px] text-slate-400 uppercase font-mono">Best Score</span>
           <p className="text-2xl font-bold font-mono text-emerald-400">{stats.bestScore}%</p>
-          <span className="text-[10px] text-emerald-500 font-medium">↑ +23% Growth</span>
+          <span className="text-[10px] text-slate-500 font-medium">Peak session</span>
         </div>
 
         <div className="p-4 rounded-2xl glass-card border border-slate-800 space-y-1">
@@ -138,7 +133,7 @@ export default function ProgressPage() {
             <Zap className="w-5 h-5 fill-indigo-400 inline" />
             {stats.totalXP}
           </p>
-          <span className="text-[10px] text-indigo-300 font-medium">Level 4 Candidate</span>
+          <span className="text-[10px] text-indigo-300 font-medium">Level {Math.floor((stats.totalXP || 0) / 250) + 1} Candidate</span>
         </div>
       </div>
 
@@ -151,22 +146,30 @@ export default function ProgressPage() {
               <TrendingUp className="w-4 h-4 text-indigo-400" />
               <h3 className="text-sm font-bold text-white">Score Trajectory Over Time</h3>
             </div>
-            <span className="text-[11px] font-mono text-emerald-400 font-semibold">+23% Net Improvement</span>
+            <span className="text-[11px] font-mono text-emerald-400 font-semibold">
+              {timelineData.length > 0 ? `${timelineData.length} session${timelineData.length > 1 ? 's' : ''} logged` : 'No sessions yet'}
+            </span>
           </div>
 
           <div className="w-full h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={timelineData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
-                <XAxis dataKey="name" stroke="#64748B" tick={{ fontSize: 11 }} />
-                <YAxis stroke="#64748B" domain={[40, 100]} tick={{ fontSize: 11 }} />
-                <Tooltip
-                  contentStyle={{ backgroundColor: '#0F172A', borderColor: '#334155', borderRadius: '12px', fontSize: '12px' }}
-                />
-                <Line type="monotone" dataKey="score" stroke="#6366F1" strokeWidth={3} dot={{ r: 4, fill: '#6366F1' }} activeDot={{ r: 6 }} name="Overall Score" />
-                <Line type="monotone" dataKey="technical" stroke="#10B981" strokeWidth={2} strokeDasharray="4 4" dot={false} name="Technical Depth" />
-              </LineChart>
-            </ResponsiveContainer>
+            {timelineData.length > 0 ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={timelineData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
+                  <XAxis dataKey="name" stroke="#64748B" tick={{ fontSize: 11 }} />
+                  <YAxis stroke="#64748B" domain={[0, 100]} tick={{ fontSize: 11 }} />
+                  <Tooltip
+                    contentStyle={{ backgroundColor: '#0F172A', borderColor: '#334155', borderRadius: '12px', fontSize: '12px' }}
+                  />
+                  <Line type="monotone" dataKey="score" stroke="#6366F1" strokeWidth={3} dot={{ r: 4, fill: '#6366F1' }} activeDot={{ r: 6 }} name="Overall Score" />
+                  <Line type="monotone" dataKey="technical" stroke="#10B981" strokeWidth={2} strokeDasharray="4 4" dot={false} name="Technical Depth" />
+                </LineChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="h-full flex items-center justify-center text-xs text-slate-500">
+                Complete your first mock interview to view your score trajectory.
+              </div>
+            )}
           </div>
         </div>
 
@@ -197,7 +200,7 @@ export default function ProgressPage() {
             <Award className="w-5 h-5 text-amber-400" />
             <h3 className="text-base font-bold text-white">Milestone Badges & Gamification</h3>
           </div>
-          <span className="text-xs text-indigo-400 font-mono">4 of 6 Unlocked</span>
+          <span className="text-xs text-indigo-400 font-mono">{unlockedCount} of {badgeShowcase.length} Unlocked</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">

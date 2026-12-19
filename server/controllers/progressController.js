@@ -20,19 +20,8 @@ export async function getDashboardData(req, res) {
       }
     });
 
-    // Default fallback strengths/weaknesses if fresh account
-    if (allWeaknesses.size === 0) {
-      allWeaknesses.add("SQL Joins & Index Optimization");
-      allWeaknesses.add("Behavioral STAR Action Detailing");
-      allWeaknesses.add("Distributed Cache Invalidation");
-    }
-    if (allStrengths.size === 0) {
-      allStrengths.add("JavaScript & React Fundamentals");
-      allStrengths.add("REST API Architecture");
-      allStrengths.add("Algorithmic Problem Solving");
-    }
-
     const recentInterviews = interviews.slice(0, 5);
+    const hasCompletedInterview = interviews.some(i => i.status === 'completed');
 
     res.json({
       success: true,
@@ -42,28 +31,35 @@ export async function getDashboardData(req, res) {
           email: user.email,
           targetRole: user.targetRole,
           experienceLevel: user.experienceLevel,
-          readinessScore: user.readinessScore || 74,
+          readinessScore: user.readinessScore ?? 0,
           readinessBreakdown: user.readinessBreakdown || {
-            technical: 82,
-            communication: 71,
-            problemSolving: 84,
-            confidence: 63,
-            clarity: 79
+            technical: 0,
+            communication: 0,
+            problemSolving: 0,
+            confidence: 0,
+            clarity: 0
           },
-          xp: user.xp || 100,
-          streakDays: user.streakDays || 1,
+          xp: user.xp ?? 0,
+          streakDays: user.streakDays ?? 0,
           badges: user.badges || []
         },
         recentInterviews,
         strengths: Array.from(allStrengths).slice(0, 5),
         weaknesses: Array.from(allWeaknesses).slice(0, 5),
         activePlan: plan,
-        dailyRecommendation: {
-          title: "Practice 5 SQL optimization questions today",
-          subtitle: "Targeting your identified weakness in Database Indexing",
-          category: "DBMS & SQL",
-          estimatedMinutes: 15
-        }
+        dailyRecommendation: hasCompletedInterview
+          ? {
+              title: "Practice 5 SQL optimization questions today",
+              subtitle: "Targeting your identified weakness in Database Indexing",
+              category: "DBMS & SQL",
+              estimatedMinutes: 15
+            }
+          : {
+              title: "Complete your first AI mock interview",
+              subtitle: "Take an adaptive session to calibrate your readiness score, strengths, and focus areas.",
+              category: "Mock Interview",
+              estimatedMinutes: 15
+            }
       }
     });
   } catch (error) {
@@ -76,41 +72,39 @@ export async function getProgressAnalytics(req, res) {
     const user = req.user;
     const interviews = await db.listUserInterviews(user._id);
 
-    // Timeline data for Recharts line chart
-    const timelineData = interviews.map((inv, idx) => ({
-      name: `Session ${idx + 1}`,
-      date: new Date(inv.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
-      score: inv.overallEvaluation?.overallScore ?? 70,
-      technical: inv.overallEvaluation?.technicalScore ?? 75,
-      communication: inv.overallEvaluation?.communicationScore ?? 70,
-      problemSolving: inv.overallEvaluation?.problemSolvingScore ?? 75
-    })).reverse();
+    const completedInterviews = interviews.filter(i => i.status === "completed");
 
-    // If fewer than 2 interviews, supplement with progressive trend curve
-    if (timelineData.length < 2) {
-      timelineData.unshift(
-        { name: "Initial Baseline", date: "2 weeks ago", score: 62, technical: 65, communication: 60, problemSolving: 62 },
-        { name: "Session 1", date: "1 week ago", score: 71, technical: 74, communication: 68, problemSolving: 72 }
-      );
-    }
+    // Timeline data for Recharts line chart
+    const timelineData = completedInterviews.map((inv, idx) => ({
+      name: `Session ${completedInterviews.length - idx}`,
+      date: new Date(inv.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+      score: inv.overallEvaluation?.overallScore ?? 0,
+      technical: inv.overallEvaluation?.technicalScore ?? 0,
+      communication: inv.overallEvaluation?.communicationScore ?? 0,
+      problemSolving: inv.overallEvaluation?.problemSolvingScore ?? 0
+    })).reverse();
 
     // Radar Chart Data for Skill Polygons
     const radarData = [
-      { subject: "Technical Depth", score: user.readinessBreakdown?.technical || 82, fullMark: 100 },
-      { subject: "Communication", score: user.readinessBreakdown?.communication || 71, fullMark: 100 },
-      { subject: "Problem Solving", score: user.readinessBreakdown?.problemSolving || 84, fullMark: 100 },
-      { subject: "STAR Structure", score: user.readinessBreakdown?.clarity || 79, fullMark: 100 },
-      { subject: "Confidence & Pace", score: user.readinessBreakdown?.confidence || 63, fullMark: 100 },
-      { subject: "System Design", score: 78, fullMark: 100 }
+      { subject: "Technical Depth", score: user.readinessBreakdown?.technical ?? 0, fullMark: 100 },
+      { subject: "Communication", score: user.readinessBreakdown?.communication ?? 0, fullMark: 100 },
+      { subject: "Problem Solving", score: user.readinessBreakdown?.problemSolving ?? 0, fullMark: 100 },
+      { subject: "STAR Structure", score: user.readinessBreakdown?.clarity ?? 0, fullMark: 100 },
+      { subject: "Confidence & Pace", score: user.readinessBreakdown?.confidence ?? 0, fullMark: 100 },
+      { subject: "System Design", score: completedInterviews.length > 0 ? (user.readinessBreakdown?.technical ?? 0) : 0, fullMark: 100 }
     ];
 
     const stats = {
-      totalInterviewsCompleted: interviews.filter(i => i.status === "completed").length,
-      bestScore: Math.max(...timelineData.map(d => d.score), user.readinessScore || 78),
-      averageScore: Math.round(timelineData.reduce((acc, curr) => acc + curr.score, 0) / timelineData.length),
-      questionsPracticed: interviews.reduce((acc, curr) => acc + (curr.questions?.length || 0), 24),
-      streakDays: user.streakDays || 7,
-      totalXP: user.xp || 920
+      totalInterviewsCompleted: completedInterviews.length,
+      bestScore: timelineData.length > 0
+        ? Math.max(...timelineData.map(d => d.score), user.readinessScore ?? 0)
+        : 0,
+      averageScore: timelineData.length > 0
+        ? Math.round(timelineData.reduce((acc, curr) => acc + curr.score, 0) / timelineData.length)
+        : 0,
+      questionsPracticed: interviews.reduce((acc, curr) => acc + (curr.questions?.filter(q => q.candidateAnswer)?.length || 0), 0),
+      streakDays: user.streakDays ?? 0,
+      totalXP: user.xp ?? 0
     };
 
     res.json({
