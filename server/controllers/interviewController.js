@@ -109,7 +109,8 @@ export async function submitAnswer(req, res) {
       topic: currentQ.topic,
       difficultyLevel: currentQ.difficultyLevel,
       personality: interview.personality,
-      interviewType: interview.interviewType
+      interviewType: interview.interviewType,
+      expectedConcepts: currentQ.expectedConcepts || []
     }, customApiKey);
 
     currentQ.evaluation = evaluation;
@@ -123,11 +124,13 @@ export async function submitAnswer(req, res) {
     }
     interview.currentDifficultyScore = newDiffScore;
 
-    // Award User XP for completing answer
+    // Award User XP only for substantive answers
     const user = await db.findUserById(interview.userId);
     if (user) {
-      const earnedXP = (evaluation.score >= 8 ? 50 : evaluation.score >= 5 ? 35 : 20);
-      await db.updateUser(user._id, { xp: (user.xp || 0) + earnedXP });
+      const earnedXP = evaluation.score >= 8 ? 50 : evaluation.score >= 5 ? 35 : evaluation.score > 0 ? 15 : 0;
+      if (earnedXP > 0) {
+        await db.updateUser(user._id, { xp: (user.xp || 0) + earnedXP });
+      }
     }
 
     await db.updateInterview(interview._id, {
@@ -162,7 +165,7 @@ export async function getNextQuestion(req, res) {
 
     const previousQuestions = interview.questions;
     const previousAnswers = previousQuestions.map(q => q.candidateAnswer).filter(Boolean);
-    const previousScores = previousQuestions.map(q => q.evaluation?.score).filter(Boolean);
+    const previousScores = previousQuestions.map(q => q.evaluation?.score).filter(s => s !== undefined && s !== null);
 
     // If candidate reached total questions limit
     if (interview.questions.length >= interview.totalQuestions) {

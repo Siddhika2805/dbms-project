@@ -93,11 +93,11 @@ export default function InterviewResultsPage() {
   };
 
   const radarData = [
-    { subject: 'Technical', score: evalData.technicalScore || 85, fullMark: 100 },
-    { subject: 'Communication', score: evalData.communicationScore || 80, fullMark: 100 },
-    { subject: 'Problem Solving', score: evalData.problemSolvingScore || 84, fullMark: 100 },
-    { subject: 'Clarity', score: evalData.clarityScore || 82, fullMark: 100 },
-    { subject: 'STAR Structure', score: evalData.answerStructureScore || 80, fullMark: 100 }
+    { subject: 'Technical', score: evalData.technicalScore ?? 0, fullMark: 100 },
+    { subject: 'Communication', score: evalData.communicationScore ?? 0, fullMark: 100 },
+    { subject: 'Problem Solving', score: evalData.problemSolvingScore ?? 0, fullMark: 100 },
+    { subject: 'Clarity', score: evalData.clarityScore ?? 0, fullMark: 100 },
+    { subject: 'STAR Structure', score: evalData.answerStructureScore ?? 0, fullMark: 100 }
   ];
 
   return (
@@ -125,16 +125,16 @@ export default function InterviewResultsPage() {
           </span>
 
           <CircularProgress
-            value={evalData.overallScore || 82}
+            value={evalData.overallScore ?? 0}
             size={180}
             strokeWidth={14}
             label="Total Score"
             sublabel="Bar Raiser Scale"
-            color={(evalData.overallScore || 82) >= 80 ? 'emerald' : 'indigo'}
+            color={(evalData.overallScore ?? 0) >= 80 ? 'emerald' : 'indigo'}
           />
 
-          <Badge variant={(evalData.overallScore || 82) >= 80 ? 'success' : 'warning'} size="md">
-            {(evalData.overallScore || 82) >= 80 ? 'Hire Recommendation' : 'Targeted Practice Recommended'}
+          <Badge variant={(evalData.overallScore ?? 0) >= 80 ? 'success' : (evalData.overallScore ?? 0) < 40 ? 'danger' : 'warning'} size="md">
+            {(evalData.overallScore ?? 0) >= 80 ? 'Hire Recommendation' : 'Targeted Practice Recommended'}
           </Badge>
         </div>
 
@@ -240,7 +240,7 @@ export default function InterviewResultsPage() {
         <div className="space-y-3">
           {interview?.questions?.map((q, idx) => {
             const isExpanded = Boolean(expandedQuestions[idx]);
-            const qScore = q.evaluation?.score || 8;
+            const qScore = q.evaluation?.score ?? 0;
             return (
               <div key={idx} className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-3">
                 <div

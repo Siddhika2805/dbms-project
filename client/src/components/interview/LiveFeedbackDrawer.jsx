@@ -23,8 +23,9 @@ export default function LiveFeedbackDrawer({
 
   if (!evaluation) return null;
 
-  const score = evaluation.score || 7;
+  const score = evaluation.score ?? 0;
   const isGood = score >= 7;
+  const isZero = score === 0;
 
   return (
     <div className="rounded-2xl bg-slate-900 border border-slate-700/80 shadow-2xl p-5 sm:p-6 space-y-5 animate-in fade-in zoom-in-95 duration-200">
@@ -35,8 +36,8 @@ export default function LiveFeedbackDrawer({
             <span className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
               AI Answer Evaluation
             </span>
-            <Badge variant={isGood ? 'success' : 'warning'} size="sm">
-              {isGood ? 'Strong Answer' : 'Needs Optimization'}
+            <Badge variant={isZero ? 'danger' : isGood ? 'success' : 'warning'} size="sm">
+              {isZero ? 'Incorrect / No Credit' : isGood ? 'Strong Answer' : 'Needs Optimization'}
             </Badge>
           </div>
           <h3 className="text-lg font-bold text-white mt-1">Real-Time Performance Analysis</h3>
@@ -50,7 +51,7 @@ export default function LiveFeedbackDrawer({
               {score}<span className="text-xs text-slate-500 font-normal">/10</span>
             </div>
           </div>
-          <div className={`w-3 h-10 rounded-full ${isGood ? 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]' : 'bg-amber-500'}`} />
+          <div className={`w-3 h-10 rounded-full ${isZero ? 'bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.5)]' : isGood ? 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]' : 'bg-amber-500'}`} />
         </div>
       </div>
 
@@ -58,19 +59,19 @@ export default function LiveFeedbackDrawer({
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
         <div className="p-2 rounded-lg bg-slate-950/60 border border-slate-800">
           <span className="text-[10px] text-slate-400">Technical Depth</span>
-          <p className="text-sm font-bold font-mono text-indigo-300">{evaluation.technicalKnowledge || 8}/10</p>
+          <p className="text-sm font-bold font-mono text-indigo-300">{evaluation.technicalKnowledge ?? 0}/10</p>
         </div>
         <div className="p-2 rounded-lg bg-slate-950/60 border border-slate-800">
           <span className="text-[10px] text-slate-400">Clarity</span>
-          <p className="text-sm font-bold font-mono text-cyan-300">{evaluation.clarity || 8}/10</p>
+          <p className="text-sm font-bold font-mono text-cyan-300">{evaluation.clarity ?? 0}/10</p>
         </div>
         <div className="p-2 rounded-lg bg-slate-950/60 border border-slate-800">
           <span className="text-[10px] text-slate-400">Relevance</span>
-          <p className="text-sm font-bold font-mono text-purple-300">{evaluation.relevance || 9}/10</p>
+          <p className="text-sm font-bold font-mono text-purple-300">{evaluation.relevance ?? 0}/10</p>
         </div>
         <div className="p-2 rounded-lg bg-slate-950/60 border border-slate-800">
           <span className="text-[10px] text-slate-400">Completeness</span>
-          <p className="text-sm font-bold font-mono text-emerald-300">{evaluation.depth || 7}/10</p>
+          <p className="text-sm font-bold font-mono text-emerald-300">{evaluation.depth ?? 0}/10</p>
         </div>
       </div>
 
@@ -91,7 +92,7 @@ export default function LiveFeedbackDrawer({
                 </li>
               ))
             ) : (
-              <li>Demonstrated clear communication and core understanding.</li>
+              <li className="text-slate-400 italic">No valid strengths identified in this response.</li>
             )}
           </ul>
         </div>
@@ -175,9 +176,15 @@ export default function LiveFeedbackDrawer({
 
           {showMistakeDetail && (
             <div className="mt-3 p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5 text-xs">
+              {evaluation.mistakeExplanation.incorrect?.length > 0 && (
+                <div>
+                  <span className="text-rose-400 font-semibold">Incorrect / Off-Topic Points:</span>
+                  <p className="text-slate-300 mt-0.5">{evaluation.mistakeExplanation.incorrect.join(', ')}</p>
+                </div>
+              )}
               {evaluation.mistakeExplanation.missing?.length > 0 && (
                 <div>
-                  <span className="text-rose-400 font-semibold">Missing Elements:</span>
+                  <span className="text-amber-400 font-semibold">Missing Elements:</span>
                   <p className="text-slate-300 mt-0.5">{evaluation.mistakeExplanation.missing.join(', ')}</p>
                 </div>
               )}

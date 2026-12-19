@@ -263,7 +263,7 @@ export default function DashboardPage() {
                     <div className="text-right">
                       <span className="text-[10px] text-slate-400 uppercase font-mono">Score</span>
                       <p className="text-sm font-bold font-mono text-emerald-400">
-                        {intv.overallEvaluation?.overallScore || 82}%
+                        {intv.overallEvaluation?.overallScore ?? 0}%
                       </p>
                     </div>
                     <Link

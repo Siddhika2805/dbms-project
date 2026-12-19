@@ -82,10 +82,10 @@ export async function getProgressAnalytics(req, res) {
     const timelineData = interviews.map((inv, idx) => ({
       name: `Session ${idx + 1}`,
       date: new Date(inv.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
-      score: inv.overallEvaluation?.overallScore || 70,
-      technical: inv.overallEvaluation?.technicalScore || 75,
-      communication: inv.overallEvaluation?.communicationScore || 70,
-      problemSolving: inv.overallEvaluation?.problemSolvingScore || 75
+      score: inv.overallEvaluation?.overallScore ?? 70,
+      technical: inv.overallEvaluation?.technicalScore ?? 75,
+      communication: inv.overallEvaluation?.communicationScore ?? 70,
+      problemSolving: inv.overallEvaluation?.problemSolvingScore ?? 75
     })).reverse();
 
     // If fewer than 2 interviews, supplement with progressive trend curve

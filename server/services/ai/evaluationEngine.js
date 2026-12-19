@@ -8,30 +8,33 @@ export async function evaluateCandidateAnswer(context, customApiKey = null) {
     topic,
     difficultyLevel = 2,
     personality = "Professional",
-    interviewType = "Technical"
+    interviewType = "Technical",
+    expectedConcepts = []
   } = context;
 
   const systemInstruction = `You are an elite Senior Staff Engineer / Hiring Manager evaluating a candidate's interview response.
-Evaluate the answer thoroughly for technical depth, correctness, structure, clarity, and communication effectiveness.
-CRITICAL: If the candidate states 'I don't know', 'I have no idea', 'pass', 'skip', 'not sure', or provides an evasive/blank answer:
-- Score it accurately low (1 or 2 out of 10). Do NOT give high scores or generic compliments for non-answers.
-- Praise their honesty in admitting knowledge boundaries under 'strengths'.
-- Under 'improvements' and 'mistakeExplanation', clearly explain that this represents a knowledge gap.
-- Under 'betterAnswer', provide a clear, concise model answer explaining what they should have said.
-- Under 'interviewerPerspective', state what a hiring manager actually thinks when a candidate passes on this question.
-- Set 'difficultyAdjustment' to 'decrease'.
-If interview type is Behavioral/HR, evaluate using the STAR framework (Situation, Task, Action, Result).
-Explain mistakes constructively under 'mistakeExplanation' (What was missing, what was incorrect, why it matters, how to improve).
+Evaluate the answer strictly for factual correctness, relevance to the exact question asked, technical depth, structure, and clarity.
+CRITICAL GRADING RULES:
+1. If the candidate gives a factually WRONG answer, contradicts core technical principles, gives an off-topic/irrelevant response, writes gibberish/nonsense, or submits a non-answer ('I don't know', 'pass', 'skip', random words, blank):
+   - You MUST give "score": 0 (out of 10), along with 0 for "technicalKnowledge", "relevance", and "depth" (and 0 for "clarity" if gibberish).
+   - Do NOT invent fake compliments or give partial credit for wrong/unrelated text. Leave "strengths" as [] (or note only honesty if they explicitly said "I don't know").
+   - Clearly explain what was wrong or irrelevant under "improvements" and "mistakeExplanation.incorrect".
+   - Under "betterAnswer", provide a clear, concise model answer explaining what they should have said.
+   - Under "interviewerPerspective", state honestly why this response fails the interview bar.
+   - Set "difficultyAdjustment" to "decrease".
+2. Only award scores 5-10 when the answer directly and accurately addresses the question asked.
+3. If interview type is Behavioral/HR, evaluate using the STAR framework (Situation, Task, Action, Result).
+4. Explain mistakes constructively under "mistakeExplanation" (missing, incorrect, whyItMatters, howToImprove).
 
 Strictly output JSON conforming to this schema:
 {
-  "score": number (1 to 10),
-  "technicalKnowledge": number (1 to 10),
-  "clarity": number (1 to 10),
-  "relevance": number (1 to 10),
-  "depth": number (1 to 10),
-  "strengths": ["string", "string"],
-  "improvements": ["string", "string"],
+  "score": number (0 to 10),
+  "technicalKnowledge": number (0 to 10),
+  "clarity": number (0 to 10),
+  "relevance": number (0 to 10),
+  "depth": number (0 to 10),
+  "strengths": ["string"],
+  "improvements": ["string"],
   "betterAnswer": "string (exemplary model answer)",
   "interviewerPerspective": "string (what the interviewer is really thinking)",
   "mistakeExplanation": {
@@ -53,16 +56,17 @@ Strictly output JSON conforming to this schema:
 
   const prompt = `Question: "${questionText}"
 Topic: ${topic}
+Expected Concepts: ${JSON.stringify(expectedConcepts)}
 Current Difficulty (1-3): ${difficultyLevel}
 Personality: ${personality}
 Interview Type: ${interviewType}
 Candidate Answer: "${candidateAnswer}"
 
-Evaluate this answer.`;
+Evaluate this answer strictly.`;
 
   try {
     const aiResponse = await generateJSONWithGemini(prompt, systemInstruction, customApiKey);
-    if (aiResponse && aiResponse.score !== undefined) {
+    if (aiResponse && aiResponse.score !== undefined && aiResponse.score !== null) {
       return aiResponse;
     }
   } catch (error) {
@@ -75,12 +79,14 @@ Evaluate this answer.`;
     topic,
     difficultyLevel,
     personality,
-    interviewType
+    interviewType,
+    expectedConcepts
   });
 }
 
 export async function generateFinalInterviewEvaluation(questions = [], role = "Software Engineer", customApiKey = null) {
   const systemInstruction = `You are a Lead Bar Raiser generating the final comprehensive interview evaluation report and 'Interview Mirror' perception profile for a candidate.
+Be strictly accurate: if the candidate answered questions with score 0 or mostly wrong/blank responses, reflect that honestly with low/0 scores rather than inflating scores.
 
 Strictly output JSON matching this schema:
 {
@@ -106,14 +112,14 @@ Questions & Candidate Answers:
 ${JSON.stringify(questions.map(q => ({
   q: q.questionText,
   answer: q.candidateAnswer,
-  score: q.evaluation?.score
+  score: q.evaluation?.score ?? 0
 })))}
 
 Generate the comprehensive final interview report.`;
 
   try {
     const aiResponse = await generateJSONWithGemini(prompt, systemInstruction, customApiKey);
-    if (aiResponse && aiResponse.overallScore !== undefined) {
+    if (aiResponse && aiResponse.overallScore !== undefined && aiResponse.overallScore !== null) {
       return aiResponse;
     }
   } catch (error) {

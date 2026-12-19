@@ -155,8 +155,14 @@ export default function PracticePage() {
               <Sparkles className="w-4 h-4 text-indigo-400" />
               <h3 className="text-sm font-bold text-white">Instant AI Drill Evaluation</h3>
             </div>
-            <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/20">
-              Score: {evaluation.score}/10
+            <span className={`text-xs font-mono font-bold px-2.5 py-1 rounded-lg border ${
+              (evaluation.score ?? 0) === 0
+                ? 'text-rose-400 bg-rose-500/10 border-rose-500/20'
+                : (evaluation.score ?? 0) >= 7
+                  ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20'
+                  : 'text-amber-400 bg-amber-500/10 border-amber-500/20'
+            }`}>
+              Score: {evaluation.score ?? 0}/10
             </span>
           </div>
 
@@ -164,7 +170,9 @@ export default function PracticePage() {
             <div className="p-3.5 rounded-xl bg-emerald-950/20 border border-emerald-800/30 space-y-1">
               <span className="font-bold text-emerald-300">Strengths:</span>
               <ul className="space-y-1 text-slate-300">
-                {evaluation.strengths?.map((s, i) => <li key={i}>• {s}</li>)}
+                {evaluation.strengths?.length > 0
+                  ? evaluation.strengths.map((s, i) => <li key={i}>• {s}</li>)
+                  : <li className="text-slate-400 italic">No valid strengths identified in this response.</li>}
               </ul>
             </div>
 
